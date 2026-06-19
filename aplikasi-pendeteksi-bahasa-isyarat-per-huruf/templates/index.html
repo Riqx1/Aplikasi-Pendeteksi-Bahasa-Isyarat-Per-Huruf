@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pendeteksi Kata Bahasa Isyarat</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header class="header">
+    <div class="container header-inner">
+        <div class="logo">
+            <span class="logo-icon">🤟</span>
+            <div>
+                <h1>SIBI Detector</h1>
+                <span class="subtitle">Pendeteksi Kata Bahasa Isyarat Indonesia</span>
+            </div>
+        </div>
+    </div>
+</header>
+
+    <div class="container main-grid">
+
+    <section class="panel">
+        <div class="panel-header">
+            <h2>Kamera</h2>
+        </div>
+        <div class="panel-body">
+            <div class="video-wrapper">
+                <video id="camera" autoplay muted playsinline></video>
+                <canvas id="overlayCanvas" width="640" height="480"></canvas>
+                <canvas id="captureCanvas" width="512" height="512"></canvas>
+            </div>
+            <div class="controls-row">
+                <button class="btn btn-primary" id="startButton">Mulai Kamera</button>
+                <button class="btn btn-secondary" id="stopButton" disabled>Berhenti</button>
+                <button class="btn btn-outline" id="resetButton">Reset Huruf</button>
+            </div>
+            <div class="delay-control">
+                <label>Kecepatan deteksi:</label>
+                <input type="range" id="delaySlider" min="0.3" max="3" value="0.38" step="0.1">
+                <span id="delayValue">0.38 dtk</span>
+            </div>
+            <p class="helper-text">Atur seberapa sering kamera mengambil gambar untuk dideteksi. Semakin cepat, semakin responsif.</p>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-header">
+            <h2>Hasil Deteksi</h2>
+        </div>
+        <div class="panel-body">
+            <div class="status-line">
+                <span id="connectionStatus" class="badge">Menunggu</span>
+                <span id="configStatus" class="badge {% if settings.configured %}ok{% else %}warning{% endif %}">
+                    {% if settings.configured %}Terhubung{% else %}Konfigurasi belum lengkap{% endif %}
+                </span>
+            </div>
+
+            <div class="readout">
+                <p class="label">Huruf yang terdeteksi</p>
+                <p id="bufferText" class="buffer">-</p>
+                <p class="helper-text">Huruf-huruf yang sudah dikumpulkan akan membentuk kata.</p>
+            </div>
+
+            <div class="readout">
+                <p class="label">Kata yang dikenali</p>
+                <p id="wordText" class="word">-</p>
+            </div>
+
+            <p id="messageText" class="message">Arahkan tangan ke kamera untuk mulai mendeteksi.</p>
+
+            {% if not settings.configured %}
+                <p class="badge warning" style="padding:10px; border-radius:8px; display:block; text-align:center;">
+                    Konfigurasi Roboflow belum lengkap. Hubungi pengembang.
+                </p>
+            {% endif %}
+
+            <div class="detected-list">
+                <p class="label">Deteksi Huruf Saat Ini</p>
+                <ul id="predictionList"></ul>
+            </div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-header">
+            <h2>Upload Gambar</h2>
+            <span class="badge" id="imageCount">0 / 10</span>
+        </div>
+        <div class="panel-body">
+            <p class="helper-text">Upload foto atau ambil gambar dari kamera untuk deteksi satu per satu.</p>
+            <div class="controls-row">
+                <label class="btn btn-primary" for="fileInput">
+                    Pilih File
+                </label>
+                <input type="file" id="fileInput" accept="image/*" multiple hidden>
+                <button class="btn btn-secondary" id="capturePhotoBtn" disabled>Ambil Foto</button>
+            </div>
+            <div class="image-grid" id="imageGrid"></div>
+            <div class="controls-row" style="margin-top: 8px;">
+                <button class="btn btn-success" id="processBatchBtn" disabled>Deteksi Semua</button>
+                <button class="btn btn-danger" id="clearImagesBtn" disabled>Hapus Semua</button>
+            </div>
+            <div id="batchResults" class="batch-results"></div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-header">
+            <h2>Pengaturan Deteksi</h2>
+        </div>
+        <div class="panel-body">
+            <p class="helper-text">Sesuaikan kepekaan dan waktu deteksi sesuai kebutuhan Anda.</p>
+            <div class="settings-grid" id="settingsGrid"></div>
+        </div>
+    </section>
+
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
